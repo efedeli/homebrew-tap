@@ -18,36 +18,29 @@ brew "efedeli/tap/bluefin-cli"
 ## bluefin-cli
 
 Built from [efedeli/bluefin-cli](https://github.com/efedeli/bluefin-cli), a fork of
-[tuna-os/bluefin-cli](https://github.com/tuna-os/bluefin-cli) (Apache-2.0). The company has no
-contract with tuna-os, and their output runs in every new shell (`eval "$(bluefin-cli init bash)"`),
-so the formula pins a tag and commit that were read first, and builds with Go instead of
-downloading tuna-os's release binaries.
+[tuna-os/bluefin-cli](https://github.com/tuna-os/bluefin-cli) (Apache-2.0) taken at v0.15.11. The
+company has no contract with tuna-os, and bluefin-cli's output runs in every new shell
+(`eval "$(bluefin-cli init bash)"`), so the formula builds that pinned tag and commit with Go instead
+of downloading tuna-os's release binaries.
 
-Changes from upstream, all made in the formula (the fork itself is an unmodified copy):
+**The fork is frozen.** It does not follow upstream. A change we want goes in as a commit on the
+fork, then a new tag, then a new `tag:` and `revision:` in `Formula/bluefin-cli.rb`
+(`git rev-parse <tag>^{commit}`). Test with
+`brew install --build-from-source efedeli/tap/bluefin-cli && brew test efedeli/tap/bluefin-cli`;
+machines move with `brew update && brew upgrade bluefin-cli`.
 
-- The weekly countme ping to Fedora is removed at build time.
+Changes from upstream, made in the formula (the fork is an unmodified copy of v0.15.11):
+
+- The weekly countme ping to Fedora is removed.
+- Update checks (`bluefin-cli update`, the menu, `doctor`) ask the fork, which has no releases,
+  instead of tuna-os, so nothing tells you to upgrade.
 - Only the standard binary is built, not `bluefin-cli-plus`.
 
-Things it still does on the network, only when you run them: `bluefin-cli update` and the menu ask
-the GitHub API for tuna-os's latest release (installs from Homebrew are never replaced, it prints
-`brew upgrade bluefin-cli`); `install` bundles, fonts and wallpapers download what they install;
-sunset themes look up a place name at open-meteo.com. Don't run `bluefin-cli install ai`: it
-installs AI tools nobody has approved.
+The Fedora URL still appears in the binary: `bluefin-cli countme --status` prints it. Nothing calls
+the code that sends the ping.
+
+Network use that remains, only when you run it: `install` bundles, fonts and wallpapers download
+what they install, and sunset themes look up a place name at open-meteo.com. Don't run
+`bluefin-cli install ai`: it installs AI tools nobody has approved.
 
 GitHub Actions are turned off on the fork, so its upstream release workflows never run.
-
-### Move to a newer upstream tag
-
-```sh
-gh repo clone efedeli/bluefin-cli && cd bluefin-cli
-git remote add upstream https://github.com/tuna-os/bluefin-cli
-git fetch upstream --tags
-git log --stat v0.15.11..v0.15.12        # read it: cmd/, internal/shell/resources/, internal/countme/
-git diff v0.15.11..v0.15.12 -- internal/shell/resources/shell.sh   # this is what runs in every shell
-git push origin v0.15.12
-```
-
-Then in `Formula/bluefin-cli.rb` set `tag:` and `revision:` (`git rev-parse v0.15.12^{commit}`),
-and check that the `inreplace` line still matches. Test with
-`brew install --build-from-source efedeli/tap/bluefin-cli && brew test efedeli/tap/bluefin-cli`.
-Installed machines move with `brew update && brew upgrade bluefin-cli`.
