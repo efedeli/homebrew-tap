@@ -5,42 +5,42 @@ party's prebuilt binaries.
 
 ```sh
 brew tap efedeli/tap
-brew install efedeli/tap/bluefin-cli
+brew install efedeli/tap/icy
 ```
 
 In a Brewfile (Homebrew 7 needs the tap marked trusted):
 
 ```ruby
 tap "efedeli/tap", trusted: true
-brew "efedeli/tap/bluefin-cli"
+brew "efedeli/tap/icy"
 ```
 
-## bluefin-cli
+## icy
 
-Built from [efedeli/bluefin-cli](https://github.com/efedeli/bluefin-cli), a fork of
-[tuna-os/bluefin-cli](https://github.com/tuna-os/bluefin-cli) (Apache-2.0) taken at v0.15.11. The
-company has no contract with tuna-os, and bluefin-cli's output runs in every new shell
-(`eval "$(bluefin-cli init bash)"`), so the formula builds that pinned tag and commit with Go instead
-of downloading tuna-os's release binaries.
+Built from [efedeli/icy](https://github.com/efedeli/icy), a fork of
+[tuna-os/bluefin-cli](https://github.com/tuna-os/bluefin-cli) (Apache-2.0) taken at v0.15.11 and
+renamed. The company has no contract with tuna-os, and the tool's output runs in every new shell
+(`eval "$(icy init bash)"`), so the formula builds a pinned tag and commit with Go instead of
+downloading anyone's release binaries.
 
 **The fork is frozen.** It does not follow upstream. A change we want goes in as a commit on the
-fork, then a new tag, then a new `tag:` and `revision:` in `Formula/bluefin-cli.rb`
+fork, then a new tag, then a new `tag:` and `revision:` in `Formula/icy.rb`
 (`git rev-parse <tag>^{commit}`). Test with
-`brew install --build-from-source efedeli/tap/bluefin-cli && brew test efedeli/tap/bluefin-cli`;
-machines move with `brew update && brew upgrade bluefin-cli`.
+`brew install --build-from-source efedeli/tap/icy && brew test efedeli/tap/icy`;
+machines move with `brew update && brew upgrade icy`.
 
-Changes from upstream, made in the formula (the fork is an unmodified copy of v0.15.11):
-
-- The weekly countme ping to Fedora is removed.
-- Update checks (`bluefin-cli update`, the menu, `doctor`) ask the fork, which has no releases,
-  instead of tuna-os, so nothing tells you to upgrade.
-- Only the standard binary is built, not `bluefin-cli-plus`.
-
-The Fedora URL still appears in the binary: `bluefin-cli countme --status` prints it. Nothing calls
-the code that sends the ping.
+The fork itself carries the changes (its `NOTICE` lists them): no countme ping to Fedora, no
+self-update, no `ai` bundle and no AI IDEs in the other bundles, bundles only from the binary (no
+download fallback), and no `curl | sh` installers. Only the standard binary is built, not the
+`-tags extra` variant.
 
 Network use that remains, only when you run it: `install` bundles, fonts and wallpapers download
-what they install, and sunset themes look up a place name at open-meteo.com. Don't run
-`bluefin-cli install ai`: it installs AI tools nobody has approved.
+what they install, `doctor` checks that GitHub is reachable, and profile sync uses your own gist.
 
-GitHub Actions are turned off on the fork, so its upstream release workflows never run.
+### Renamed from bluefin-cli
+
+`formula_renames.json` maps `bluefin-cli` to `icy`, so `brew update` moves an installed
+`efedeli/tap/bluefin-cli` to `icy`. The command name changes too: remove the old
+`eval "$(bluefin-cli init bash)" # bluefin-cli shell-config` line from your rc file (or run
+`bluefin-cli shell bash off` before upgrading), then `icy shell bash on`. Settings move from
+`~/.config/bluefin-cli` to `~/.config/icy`.
