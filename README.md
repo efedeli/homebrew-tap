@@ -34,8 +34,9 @@ self-update, no `ai` bundle and no AI IDEs in the other bundles, bundles only fr
 download fallback), and no `curl | sh` installers. Only the standard binary is built, not the
 `-tags extra` variant.
 
-Network use that remains, only when you run it: `install` bundles, fonts and wallpapers download
-what they install, `doctor` checks that GitHub is reachable, and profile sync uses your own gist.
+icy makes no network calls of its own. Network use happens only when you run a command that
+needs it: `install` bundles, fonts and wallpapers download through Homebrew (or winget), and profile
+sync uses your own gist through `gh`.
 
 ### Renamed from bluefin-cli
 
