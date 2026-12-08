@@ -31,11 +31,12 @@ machines move with `brew update && brew upgrade icy`.
 
 The fork itself carries the changes (its `NOTICE` lists them): no countme ping to Fedora, no
 self-update, no `ai` bundle and no AI IDEs in the other bundles, bundles only from the binary (no
-download fallback), and no `curl | sh` installers. Only the standard binary is built, not the
+download fallback), no `curl | sh` installers, and no third-party repackager taps (ublue-os,
+colindean): bundles use only homebrew/core, homebrew/cask and taps run by a tool's own maker. Only the standard binary is built, not the
 `-tags extra` variant.
 
 icy makes no network calls of its own. Network use happens only when you run a command that
-needs it: `install` bundles, fonts and wallpapers download through Homebrew (or winget), and profile
+needs it: `install` bundles and fonts download through Homebrew (or winget), and profile
 sync uses your own gist through `gh`.
 
 ### Renamed from bluefin-cli
