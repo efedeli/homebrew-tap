@@ -18,7 +18,7 @@ class BluefinCli < Formula
                              "_ = countme.Count // countme ping removed by efedeli/tap"
 
     ENV["CGO_ENABLED"] = "0"
-    ldflags = "-s -w -X github.com/tuna-os/bluefin-cli/cmd.version=#{version}"
+    ldflags = "-X github.com/tuna-os/bluefin-cli/cmd.version=#{version}"
     system "go", "build", *std_go_args(ldflags:)
   end
 
