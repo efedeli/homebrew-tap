@@ -4,8 +4,8 @@ class Icy < Formula
   desc "Shell setup, tool bundles and theming (frozen fork of tuna-os/bluefin-cli)"
   homepage "https://github.com/efedeli/icy"
   url "https://github.com/efedeli/icy.git",
-      tag:      "v0.16.6",
-      revision: "133911a5efd63ac0a374d5762ba0862d8f566597"
+      tag:      "v0.16.7",
+      revision: "ee585c87610c40efaf29449b06d9e59a625577af"
   license "Apache-2.0"
 
   depends_on "go" => :build
