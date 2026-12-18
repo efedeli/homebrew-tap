@@ -81,3 +81,7 @@ come before the `on_*` blocks. Keep that url as it is. Then
 `twg memory auto enable --help` and `twg agent-session --help` still fail with "unknown command".
 If either works, find out what it writes into `~/.claude/settings.json` before machines upgrade. Watch the manifest's `updatePolicy.minimumVersion`: with `mode: block`, twg refuses to run
 below that version (`warn` only prints a notice).
+
+Pushing the bump to `main` runs `.github/workflows/twg.yml`, which installs and tests twg on an Apple
+silicon Mac and an Intel Mac with the same checks. Wait for it to pass before upgrading a Mac. It
+does not sign in.
