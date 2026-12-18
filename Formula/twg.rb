@@ -5,9 +5,10 @@
 #
 # Instead of their curl | bash installer:
 # - bin/twg is a wrapper that turns off client analytics (DO_NOT_TRACK, TWG_DISABLE_3P_DATA_TELEMETRY).
-# - Run `twg login` only. `twg setup`, `twg skills install` and `twg upkeep enable` link skills into
-#   ~/.claude and start a background job, and the binary can add Claude Code hooks (one uploads
-#   session transcripts on SessionEnd); which command adds which hook is not confirmed.
+# - Sign in with `twg login`. `twg setup` and `twg skills install` link skills into ~/.claude/skills,
+#   and setup also starts a background upkeep job. In 1.6.1 they add no Claude Code hooks: the binary
+#   has code for hooks that upload session transcripts, but the commands that install them are not in
+#   this build (checked signed out). Re-check on each bump, see the README.
 # - Upgrade with `brew upgrade twg`, never `twg upgrade`.
 class Twg < Formula
   desc "Atlassian Teamwork Graph CLI (Jira, Confluence, Bitbucket and more)"

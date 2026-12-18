@@ -63,9 +63,12 @@ macOS and Linux (arm64 and x64). The sums come from Atlassian's `SHA256SUMS-v<ve
 - twg cannot tell how a Cellar binary was installed (`installMethod: unknown` in
   `~/.config/twg/install.json`), so `twg upgrade` refuses to replace it. Upgrade with
   `brew upgrade twg`. Ignore its advice to reinstall from the installation page.
-- Sign in with `twg login` only. `twg setup`, `twg skills install` and `twg upkeep enable` link
-  skills into `~/.claude/skills`, can add Claude Code hooks to `~/.claude/settings.json` (one
-  uploads session transcripts on `SessionEnd`), and start a background job.
+- Sign in with `twg login`. `twg setup` and `twg skills install` link skills into
+  `~/.claude/skills`, and `twg setup` also starts a background upkeep job. In 1.6.1 neither adds
+  Claude Code hooks. The binary has code for hooks that upload session transcripts to Atlassian, but
+  the commands that install them (`twg memory auto enable`, `twg agent-session setup`) are not in
+  this build. Checked in a throwaway home without signing in, including the setup step Atlassian's
+  installer runs; not checked while signed in.
 
 **Bump:** read `version` from <https://teamwork-graph.atlassian.com/cli/manifest.json> (or run
 `brew livecheck efedeli/tap/twg`), take the four sums from
@@ -74,5 +77,7 @@ Run `brew audit --strict efedeli/tap/twg` on its own: it fails with one known fa
 `Use url :stable` on the livecheck url, and should report nothing else. The cop takes the first
 `url` in the formula for the stable one, and that is the livecheck url, because livecheck has to
 come before the `on_*` blocks. Keep that url as it is. Then
-`brew reinstall efedeli/tap/twg && brew test efedeli/tap/twg`. Watch the manifest's `updatePolicy.minimumVersion`: with `mode: block`, twg refuses to run
+`brew reinstall efedeli/tap/twg && brew test efedeli/tap/twg`. Then check that
+`twg memory auto enable --help` and `twg agent-session --help` still fail with "unknown command".
+If either works, find out what it writes into `~/.claude/settings.json` before machines upgrade. Watch the manifest's `updatePolicy.minimumVersion`: with `mode: block`, twg refuses to run
 below that version (`warn` only prints a notice).
