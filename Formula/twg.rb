@@ -5,16 +5,16 @@
 #
 # Instead of their curl | bash installer:
 # - bin/twg is a wrapper that turns off client analytics (DO_NOT_TRACK, TWG_DISABLE_3P_DATA_TELEMETRY).
-# - Run `twg login` only. `twg setup`, `twg skills install` and `twg upkeep enable` write skills and
-#   hooks into ~/.claude (including a SessionEnd hook that uploads Claude Code session transcripts)
-#   and start a background job.
+# - Run `twg login` only. `twg setup`, `twg skills install` and `twg upkeep enable` link skills into
+#   ~/.claude and start a background job, and the binary can add Claude Code hooks (one uploads
+#   session transcripts on SessionEnd); which command adds which hook is not confirmed.
 # - Upgrade with `brew upgrade twg`, never `twg upgrade`.
 class Twg < Formula
   desc "Atlassian Teamwork Graph CLI (Jira, Confluence, Bitbucket and more)"
   homepage "https://github.com/atlassian/twg-cli"
 
   # `brew style` flags this url (LivecheckUrlSymbol) and --fix turns it into `url :stable`. Keep it: the
-  # cop mistakes it for the stable url because those sit in on_* blocks, and directives are not allowed.
+  # cop takes the first url in the formula for the stable one, and livecheck must precede the on_* blocks.
   livecheck do
     url "https://teamwork-graph.atlassian.com/cli/manifest.json"
     strategy :json do |json|

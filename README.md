@@ -69,8 +69,10 @@ macOS and Linux (arm64 and x64). The sums come from Atlassian's `SHA256SUMS-v<ve
 
 **Bump:** read `version` from <https://teamwork-graph.atlassian.com/cli/manifest.json> (or run
 `brew livecheck efedeli/tap/twg`), take the four sums from
-`https://teamwork-graph.atlassian.com/cli/SHA256SUMS-v<version>`, update the urls and sums, then
-`brew audit --strict efedeli/tap/twg && brew reinstall efedeli/tap/twg && brew test efedeli/tap/twg`.
-The audit reports one known false positive (`Use url :stable` on the livecheck url); keep that url
-as it is. Watch the manifest's `updatePolicy.minimumVersion`: with `mode: block`, twg refuses to run
+`https://teamwork-graph.atlassian.com/cli/SHA256SUMS-v<version>`, and update the urls and sums.
+Run `brew audit --strict efedeli/tap/twg` on its own: it fails with one known false positive,
+`Use url :stable` on the livecheck url, and should report nothing else. The cop takes the first
+`url` in the formula for the stable one, and that is the livecheck url, because livecheck has to
+come before the `on_*` blocks. Keep that url as it is. Then
+`brew reinstall efedeli/tap/twg && brew test efedeli/tap/twg`. Watch the manifest's `updatePolicy.minimumVersion`: with `mode: block`, twg refuses to run
 below that version (`warn` only prints a notice).
