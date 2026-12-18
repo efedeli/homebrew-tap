@@ -1,11 +1,13 @@
 # efedeli/homebrew-tap
 
-Homebrew formulae built from source from forks I control, so that nothing installs a third
-party's prebuilt binaries.
+Homebrew formulae I control. icy is built from source from my own fork, so nothing installs a
+third party's prebuilt binaries. twg is the one exception: it is closed source, so its formula
+installs the maker's (Atlassian's) own binaries, pinned by version and SHA-256.
 
 ```sh
 brew tap efedeli/tap
 brew install efedeli/tap/icy
+brew install efedeli/tap/twg
 ```
 
 In a Brewfile (Homebrew 7 needs the tap marked trusted):
@@ -13,6 +15,7 @@ In a Brewfile (Homebrew 7 needs the tap marked trusted):
 ```ruby
 tap "efedeli/tap", trusted: true
 brew "efedeli/tap/icy"
+brew "efedeli/tap/twg"
 ```
 
 ## icy
@@ -46,3 +49,28 @@ sync uses your own gist through `gh`.
 `eval "$(bluefin-cli init bash)" # bluefin-cli shell-config` line from your rc file (or run
 `bluefin-cli shell bash off` before upgrading), then `icy shell bash on`. Settings move from
 `~/.config/bluefin-cli` to `~/.config/icy`.
+
+## twg
+
+[Teamwork Graph CLI](https://github.com/atlassian/twg-cli), Atlassian's planned successor of `acli`.
+Atlassian ships it only through a `curl | bash` installer, macOS and Windows packages, and bare
+binaries on its CDN, with no Homebrew formula. `Formula/twg.rb` installs those bare binaries for
+macOS and Linux (arm64 and x64). The sums come from Atlassian's `SHA256SUMS-v<version>` file.
+
+- `bin/twg` is a wrapper that sets `DO_NOT_TRACK=1` and `TWG_DISABLE_3P_DATA_TELEMETRY=1`, which
+  turn off the CLI's own analytics. Atlassian's audit log still records each command on the
+  server side; that is an org setting.
+- twg cannot tell how a Cellar binary was installed (`installMethod: unknown` in
+  `~/.config/twg/install.json`), so `twg upgrade` refuses to replace it. Upgrade with
+  `brew upgrade twg`. Ignore its advice to reinstall from the installation page.
+- Sign in with `twg login` only. `twg setup`, `twg skills install` and `twg upkeep enable` link
+  skills into `~/.claude/skills`, can add Claude Code hooks to `~/.claude/settings.json` (one
+  uploads session transcripts on `SessionEnd`), and start a background job.
+
+**Bump:** read `version` from <https://teamwork-graph.atlassian.com/cli/manifest.json> (or run
+`brew livecheck efedeli/tap/twg`), take the four sums from
+`https://teamwork-graph.atlassian.com/cli/SHA256SUMS-v<version>`, update the urls and sums, then
+`brew audit --strict efedeli/tap/twg && brew reinstall efedeli/tap/twg && brew test efedeli/tap/twg`.
+The audit reports one known false positive (`Use url :stable` on the livecheck url); keep that url
+as it is. Watch the manifest's `updatePolicy.minimumVersion`: with `mode: block`, twg refuses to run
+below that version (`warn` only prints a notice).
