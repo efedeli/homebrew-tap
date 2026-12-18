@@ -82,6 +82,16 @@ come before the `on_*` blocks. Keep that url as it is. Then
 If either works, find out what it writes into `~/.claude/settings.json` before machines upgrade. Watch the manifest's `updatePolicy.minimumVersion`: with `mode: block`, twg refuses to run
 below that version (`warn` only prints a notice).
 
-Pushing the bump to `main` runs `.github/workflows/twg.yml`, which installs and tests twg on an Apple
-silicon Mac and an Intel Mac with the same checks. Wait for it to pass before upgrading a Mac. It
-does not sign in.
+No Mac runs these checks, because Mac runners cost too much. Instead, run
+`python3 -I .github/scripts/twg_mac_sim.py` from the tap. It asks brew which file and sha256 each
+current Mac would get (Apple silicon on macOS 15, 26 and 27; Intel on 15 and 26) and downloads both
+Mac binaries. It then checks that each one:
+- matches the sum;
+- is built for the right CPU;
+- runs on that macOS;
+- links only libraries that are part of macOS;
+- is signed by Atlassian.
+
+A new library or a new minimum macOS makes it fail. Update its list of Macs each autumn. Pushing the
+bump to `main` runs `.github/workflows/twg.yml` on Linux, which repeats the install, the checks above
+and the Mac simulation. It does not sign in.

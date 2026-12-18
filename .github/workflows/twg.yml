@@ -1,6 +1,6 @@
-# Installs and tests the twg formula on the Macs we can't test on by hand (PLT-1090).
-# Linux x64 is tested locally on each bump (README). No sign-in here: `twg login` needs a browser,
-# and a token must never reach a public log.
+# Checks the twg formula on each change, on Linux only: Mac runners cost too much (PLT-1090).
+# The Mac binaries are checked by simulation (.github/scripts/twg_mac_sim.py). No sign-in here:
+# `twg login` needs a browser, and a token must never reach a public log.
 name: twg
 
 on:
@@ -10,40 +10,32 @@ on:
     paths:
       - Formula/twg.rb
       - .github/workflows/twg.yml
+      - .github/scripts/twg_mac_sim.py
 
 permissions:
   contents: read
 
 jobs:
   test:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-latest, macos-15-intel]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      HOMEBREW_NO_AUTO_UPDATE: "1"
       HOMEBREW_NO_ANALYTICS: "1"
     steps:
+      - name: Homebrew on PATH, up to date (it must know the current macOS names)
+        run: |
+          echo /home/linuxbrew/.linuxbrew/bin >> "$GITHUB_PATH"
+          /home/linuxbrew/.linuxbrew/bin/brew update --quiet
+
       - name: Tap this commit
         run: |
           brew tap efedeli/tap "https://github.com/${GITHUB_REPOSITORY}"
           git -C "$(brew --repo efedeli/tap)" checkout --quiet "$GITHUB_SHA"
 
-      - name: Install (brew checks the SHA-256)
-        run: brew install efedeli/tap/twg
-
-      - name: brew test
-        run: brew test efedeli/tap/twg
-
-      - name: Binary details
+      - name: Install and test on Linux x64 (brew checks the SHA-256)
         run: |
-          bin="$(brew --prefix twg)/libexec/twg"
-          uname -m
-          file "$bin"
-          codesign -dv "$bin" 2>&1 || echo "not signed"
-          twg --version
+          brew install efedeli/tap/twg
+          brew test efedeli/tap/twg
 
       - name: Wrapper turns off analytics
         run: grep -q 'DO_NOT_TRACK="1" TWG_DISABLE_3P_DATA_TELEMETRY="1" exec' "$(brew --prefix)/bin/twg"
@@ -57,3 +49,6 @@ jobs:
             if twg $c --help >out.txt 2>&1; then echo "twg $c exists now: re-check the README before using this version"; exit 1; fi
             grep -q "unknown command" out.txt
           done
+
+      - name: Mac binaries, simulated (sha256, CPU, minimum macOS, system libraries, Atlassian signature)
+        run: python3 -I "$(brew --repo efedeli/tap)/.github/scripts/twg_mac_sim.py"
